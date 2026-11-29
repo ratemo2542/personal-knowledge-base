@@ -58,9 +58,7 @@ def main() -> int:
                 return 1
             print(f"Deleted note #{args.id}")
         elif args.command == "export":
-            items = []
-            for row in store.list_notes(limit=100):
-                items.append(store.get(row["id"]))
+            items = store.all_notes()
             Path(args.path).expanduser().write_text(
                 json.dumps(items, indent=2, ensure_ascii=False), encoding="utf-8"
             )
