@@ -71,8 +71,9 @@ class KnowledgeStore:
                 )
             """)
 
-    def add(self, title: str, content: str, source: str | None = None,
-            tags: list[str] | None = None) -> int:
+    def add(
+        self, title: str, content: str, source: str | None = None, tags: list[str] | None = None
+    ) -> int:
         title, content = title.strip(), content.strip()
         if not title or not content:
             raise ValueError("Title and content must not be empty.")
@@ -87,8 +88,9 @@ class KnowledgeStore:
             for tag in sorted({item.strip().lower() for item in (tags or []) if item.strip()}):
                 db.execute("INSERT OR IGNORE INTO tags(name) VALUES (?)", (tag,))
                 tag_id = db.execute("SELECT id FROM tags WHERE name = ?", (tag,)).fetchone()["id"]
-                db.execute("INSERT INTO note_tags(note_id, tag_id) VALUES (?, ?)",
-                           (note_id, tag_id))
+                db.execute(
+                    "INSERT INTO note_tags(note_id, tag_id) VALUES (?, ?)", (note_id, tag_id)
+                )
             return note_id
 
     def get(self, note_id: int) -> dict[str, Any] | None:
@@ -97,10 +99,14 @@ class KnowledgeStore:
             if row is None:
                 return None
             result = dict(row)
-            result["tags"] = [r["name"] for r in db.execute(
-                "SELECT t.name FROM tags t JOIN note_tags nt ON nt.tag_id=t.id "
-                "WHERE nt.note_id=? ORDER BY t.name", (note_id,)
-            )]
+            result["tags"] = [
+                r["name"]
+                for r in db.execute(
+                    "SELECT t.name FROM tags t JOIN note_tags nt ON nt.tag_id=t.id "
+                    "WHERE nt.note_id=? ORDER BY t.name",
+                    (note_id,),
+                )
+            ]
             return result
 
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
@@ -122,10 +128,14 @@ class KnowledgeStore:
         if not 1 <= limit <= 100:
             raise ValueError("Limit must be between 1 and 100.")
         with self._connect() as db:
-            return [dict(row) for row in db.execute(
-                "SELECT id, title, source, updated_at FROM notes "
-                "ORDER BY updated_at DESC LIMIT ?", (limit,)
-            )]
+            return [
+                dict(row)
+                for row in db.execute(
+                    "SELECT id, title, source, updated_at FROM notes "
+                    "ORDER BY updated_at DESC LIMIT ?",
+                    (limit,),
+                )
+            ]
 
     def delete(self, note_id: int) -> bool:
         with self._connect() as db:
