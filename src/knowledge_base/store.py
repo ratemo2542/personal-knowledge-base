@@ -131,3 +131,9 @@ class KnowledgeStore:
         with self._connect() as db:
             cursor = db.execute("DELETE FROM notes WHERE id = ?", (note_id,))
             return cursor.rowcount > 0
+
+    def all_notes(self) -> list[dict[str, Any]]:
+        """Return every note with tags for a complete backup."""
+        with self._connect() as db:
+            ids = [row["id"] for row in db.execute("SELECT id FROM notes ORDER BY id")]
+        return [self.get(note_id) for note_id in ids]
