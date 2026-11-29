@@ -1,3 +1,5 @@
+import pytest
+
 from knowledge_base.store import KnowledgeStore
 
 
@@ -20,13 +22,7 @@ def test_delete_removes_note_and_search_result(tmp_path):
 
 def test_validation(tmp_path):
     store = KnowledgeStore(tmp_path / "notes.db")
-    try:
+    with pytest.raises(ValueError):
         store.add("", "content")
-        assert False, "Expected ValueError"
-    except ValueError:
-        pass
-    try:
+    with pytest.raises(ValueError):
         store.search(" ")
-        assert False, "Expected ValueError"
-    except ValueError:
-        pass
